@@ -6,7 +6,7 @@ from dotenv import load_dotenv
 # Load env
 load_dotenv()
 
-st.set_page_config(page_title=os.getenv("APP_NAME", "RFP Management System"), page_icon="📄", layout="wide")
+st.set_page_config(page_title=os.getenv("APP_NAME", "RFP Management and Proposal Generation System"), page_icon="📄", layout="wide")
 
 # Session state init
 if "auth" not in st.session_state:
@@ -14,12 +14,23 @@ if "auth" not in st.session_state:
 if "db_ready" not in st.session_state:
     st.session_state.db_ready = False
 
-# Styles
+# Clean styles
 st.markdown(
     """
     <style>
     .status-ok {color: #1aa251; font-weight: 600;}
     .status-bad {color: #d9534f; font-weight: 600;}
+    
+    /* Optional: Subtle dark mode that maintains readability */
+    .stApp {
+        background-color: #1E1E1E;
+    }
+    
+    .main .block-container {
+        background-color: #1E1E1E;
+    }
+    
+    /* Keep default Streamlit text colors for readability */
     </style>
     """,
     unsafe_allow_html=True,
@@ -30,29 +41,19 @@ from backend.database.database import init_database, health_check  # noqa: E402
 
 async def ensure_db():
     if not st.session_state.db_ready:
-        await init_database()
-        st.session_state.db_ready = await health_check()
+        try:
+            await init_database()
+            st.session_state.db_ready = await health_check()
+            if st.session_state.db_ready:
+                st.success("Database initialized successfully")
+        except Exception as e:
+            st.error(f"Database initialization failed: {e}")
+            st.session_state.db_ready = False
 
-
-with st.sidebar:
-    st.title("RFP Manager")
-    st.caption("Navigation")
-    st.page_link("pages/1_Document_Upload.py", label="Document Upload", icon="📤")
-    st.page_link("pages/2_RFP_Chat.py", label="RFP Chat", icon="💬")
-    st.page_link("pages/3_Proposal_Generator.py", label="Proposal Generator", icon="🧩")
-    st.page_link("pages/4_Proposal_Manager.py", label="Proposal Manager", icon="🗂️")
-
-    st.divider()
-    st.caption("Database")
-    # Kickoff db init
-    if st.button("Initialize Database"):
+# Auto-initialize database on startup
+if not st.session_state.db_ready:
+    with st.spinner("Initializing database..."):
         asyncio.run(ensure_db())
-    ok = st.session_state.db_ready
-    st.markdown(
-        f"Status: <span class='{'status-ok' if ok else 'status-bad'}'>{'Healthy' if ok else 'Not Ready'}</span>",
-        unsafe_allow_html=True,
-    )
 
-st.title("Welcome to the RFP Management System")
-
-st.write("Use the sidebar to navigate between features. Initialize the database before first use.")
+# Immediately redirect to System Overview - no content on main page
+st.switch_page("pages/5_System_Overview.py")

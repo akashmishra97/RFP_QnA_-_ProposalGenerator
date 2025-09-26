@@ -18,7 +18,15 @@ if selected:
     rfp_id = rfp_options[selected]
     history = asyncio.run(chat.get_chat_history(rfp_id))
 
-    st.subheader("Conversation")
+    # Chat controls
+    chat_col1, chat_col2 = st.columns([3, 1])
+    with chat_col1:
+        st.subheader("Conversation")
+    with chat_col2:
+        if st.button("Clear Chat", type="secondary"):
+            cleared_count = asyncio.run(chat.clear_chat_history(rfp_id))
+            st.success(f"Cleared {cleared_count} messages")
+            st.rerun()
     for entry in reversed(history):
         with st.chat_message("user"):
             st.write(entry["user"])

@@ -43,27 +43,21 @@ if uploaded:
     status_box.success("All uploads finished")
 
 st.subheader("Documents")
-col1, col2 = st.columns([2,1])
-with col1:
-    q = st.text_input("Search", "")
-with col2:
-    status_filter = st.selectbox("Embedding Status", ["All", "pending", "indexed"], index=0)
-
-filters = {}
-if status_filter != "All":
-    filters["embedding_status"] = status_filter
+q = st.text_input("Search documents", "")
 
 if q:
     docs = asyncio.run(db_ops.search_documents(q))
 else:
-    docs = asyncio.run(db_ops.list_documents(**filters))
+    docs = asyncio.run(db_ops.list_documents())
 
 if docs:
     rag_service = None
     for d in docs:
         col_doc, col_actions = st.columns([4, 1])
         with col_doc:
-            st.markdown(f"*{d.name}* ({d.document_type}) — {d.embedding_status}")
+            # Show status icon instead of text
+            status_icon = "✅" if d.embedding_status == "indexed" else "🔄"
+            st.markdown(f"{status_icon} **{d.name}** ({d.document_type})")
         with col_actions:
             if st.button("Delete", key=f"delete-{d.id}"):
                 try:

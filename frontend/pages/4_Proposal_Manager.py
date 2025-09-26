@@ -28,11 +28,22 @@ if proposals:
 
         sections = asyncio.run(db_ops.list_proposal_sections_by_proposal(p.id))
         with st.expander("View Proposal"):
-            st.markdown("---")
-            for section in sections:
-                st.markdown(f"### {section.section_name}")
-                st.markdown(section.content)
+            if not sections:
+                # Try to show content from main proposal if no sections
+                if p.content and p.content.strip():
+                    st.markdown("### Full Proposal Content")
+                    st.markdown(p.content)
+                else:
+                    st.warning("No content available for this proposal")
+            else:
                 st.markdown("---")
+                for section in sections:
+                    st.markdown(f"### {section.section_name}")
+                    if section.content and section.content.strip():
+                        st.markdown(section.content)
+                    else:
+                        st.warning(f"No content for section: {section.section_name}")
+                    st.markdown("---")
 
         col1, col2 = st.columns(2)
         with col1:
