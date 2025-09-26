@@ -1,5 +1,13 @@
 import asyncio
+import sys
 import streamlit as st
+from pathlib import Path
+
+# Add project root to Python path for deployment
+current_dir = Path(__file__).parent
+project_root = current_dir.parent.parent
+if str(project_root) not in sys.path:
+    sys.path.insert(0, str(project_root))
 
 from backend.database import operations as db_ops
 from backend.agents.professional_workflow import run_professional_proposal_workflow

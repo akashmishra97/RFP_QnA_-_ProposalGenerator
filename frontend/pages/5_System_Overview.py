@@ -1,10 +1,20 @@
 """System Overview Dashboard for C-Suite Presentation."""
 
+import os
+import sys
 import streamlit as st
 import plotly.graph_objects as go
 import plotly.express as px
 from plotly.subplots import make_subplots
 import asyncio
+from pathlib import Path
+
+# Add project root to Python path for deployment
+current_dir = Path(__file__).parent
+project_root = current_dir.parent.parent
+if str(project_root) not in sys.path:
+    sys.path.insert(0, str(project_root))
+
 from backend.database import operations as db_ops
 
 st.set_page_config(page_title="RFP Management System", page_icon="📊", layout="wide")
